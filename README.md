@@ -1,17 +1,33 @@
 # REC CANTEEN CONNECT
-### Smart Multi-Canteen Pre-Ordering, Queue Management, Inventory & Relational DBMS System
-**Rajalakshmi Engineering College (REC), Chennai**  
-*An Autonomous Institution | Affiliated to Anna University*  
-*Department of Computer Science & Design (CSD)*  
-*Official College Reference:* [https://rajalakshmi.org/](https://rajalakshmi.org/)
+
+**Smart Multi-Canteen Pre-Ordering, Queue Management, Inventory & Relational DBMS System**
+
+- **Institution:** Rajalakshmi Engineering College (REC), Chennai *(An Autonomous Institution | Affiliated to Anna University)*
+- **Department:** Department of Computer Science & Design (CSD)
+- **Official College Reference:** [https://rajalakshmi.org/](https://rajalakshmi.org/)
+
+[![Live Website](https://img.shields.io/badge/Live%20Website-Visit%20App-6D28D9?style=for-the-badge&logo=railway&logoColor=white)](https://rec-canteen-web-production.up.railway.app/)
+[![Backend](https://img.shields.io/badge/Backend-Python%20%7C%20Flask-2E1065?style=for-the-badge&logo=flask&logoColor=white)](#2-mandatory-technology-stack)
+[![Database](https://img.shields.io/badge/Database-SQLAlchemy%20ORM-F5C451?style=for-the-badge&logo=postgresql&logoColor=211B2D)](#7-postgresql-database-architecture--relations)
+
+---
+
+## Live Website
+
+**Deployed on Railway:** [https://rec-canteen-web-production.up.railway.app/](https://rec-canteen-web-production.up.railway.app/)
+
+> Click the link or badge above to open the live production deployment of **REC Canteen Connect** directly in your browser.
 
 ---
 
 ## 1. Project Overview
 
-**REC Canteen Connect** is a complete, production-ready, full-stack college canteen pre-ordering and queue management system engineered specifically for **Rajalakshmi Engineering College (REC), Chennai**.
+**REC Canteen Connect** is a complete, production-ready, full-stack college canteen pre-ordering, digital billing, inventory control, and queue verification system engineered specifically for **Rajalakshmi Engineering College (REC), Chennai**.
 
-The platform connects **12 campus dining counters and food outlets** to thousands of students and faculty members across the Thandalam campus, enabling them to browse real menus, pre-order food before break intervals, receive unique digital queue tokens with verifiable QR codes, and pick up hot food with zero waiting in line.
+The platform connects **12 campus dining counters and food outlets** across the Thandalam campus into one unified web portal supporting both students/faculty and canteen administrators:
+- **Student & Faculty Portal:** Browse live menus across 12 campus outlets, search dishes, inspect product highlights (`/showcase`), place pre-orders via single-canteen cart validation, receive official receipts (`/receipt`) and unique canteen-prefixed queue tokens (e.g., `REC-BB-001`), and monitor live pickup status (`/orders/<id>`).
+- **Administrative Console (`/admin`):** Role-protected portal featuring live KPI metrics (`/admin/dashboard`), canteen open/close management (`/admin/canteens`), product catalog CRUD (`/admin/products`), atomic stock & restock controls (`/admin/inventory`), UPI payment verification (`/admin/orders`, `/admin/payments`), sales analytics (`/admin/reports`), student directory (`/admin/students`), and live camera/manual QR token verification (`/admin/scanner`).
+- **Dual-Session Architecture:** Uses isolated student and administrator session cookies (`DualCookieSessionInterface`), enabling secure concurrent evaluation and portal separation.
 
 ---
 
@@ -28,13 +44,16 @@ This system strictly implements the required pure architectural stack:
   - **No React, Angular, Vue, Next.js, or Node.js.**
 - **Backend:**
   - Python 3.10+ / 3.11.
-  - Flask web framework and Flask RESTful APIs.
-  - Secure server-side authentication, session protection, and authorization decorators (`@login_required`, `@admin_required`).
-  - SQLAlchemy relational ORM with `psycopg2` driver.
+  - Flask (`flask>=3.0.0`) with Flask-CORS (`flask-cors>=4.0.0`) modular blueprints (`auth_routes`, `student_routes`, `order_routes`, `admin_routes`).
+  - Dual-cookie server-side session isolation (`DualCookieSessionInterface`) and authorization decorators (`@login_required`, `@admin_required`).
+  - SQLAlchemy relational ORM (`sqlalchemy>=2.0.0`) with `psycopg2-binary` (PostgreSQL), `pymysql` / `cryptography` (MySQL), `qrcode` + `pillow` (digital pickup QR generation), and `python-dotenv`.
 - **Database:**
-  - PostgreSQL Relational Database Management System (with auto-fallback to local SQLite file for zero-dependency instant testing).
-  - 16 normalized relational tables, constraints, foreign keys, row-level locking for atomic inventory reservations, and audit logging.
-  - DDL and initial seeds in `database/schema.sql` and `database/seed.sql`.
+  - Relational DBMS supporting **PostgreSQL** (`DATABASE_URL` in cloud production on Railway) and **MySQL** (`mysql+pymysql`, default local target `rec_canteen_db`), with seamless local SQLite fallback when offline.
+  - 16 normalized relational tables (`Role`, `UserRole`, `User`, `Canteen`, `Category`, `Product`, `Inventory`, `InventoryTransaction`, `Cart`, `CartItem`, `Order`, `OrderItem`, `QueueToken`, `Payment`, `OrderStatusHistory`, `AuditLog`), constraints, foreign keys, row-level locking for atomic inventory reservations, and audit logging.
+  - DDL and initial seeds in `database/schema.sql`, `database/seed.sql`, `database/rec_canteen_mysql.sql`, and `database/migrations/001_initial_schema.sql`.
+- **Deployment:**
+  - Live cloud hosting on **Railway** at [https://rec-canteen-web-production.up.railway.app/](https://rec-canteen-web-production.up.railway.app/).
+  - Configured via environment variables (`PORT`, `DATABASE_URL`, `SECRET_KEY`, and admin configuration in `.env` — never committed to version control).
 
 ---
 
@@ -42,7 +61,7 @@ This system strictly implements the required pure architectural stack:
 
 The user interface is designed using the verified visual identity of Rajalakshmi Engineering College:
 
-- **Official Reference:** `https://rajalakshmi.org/`
+- **Official Reference:** [https://rajalakshmi.org/](https://rajalakshmi.org/)
 - **Color System (`frontend/css/rec-theme.css`):**
   - `--rec-primary: #6D28D9` (Primary Purple)
   - `--rec-primary-dark: #2E1065` (Deep Purple)
@@ -107,8 +126,8 @@ Administrator passwords are never stored in source code. Configure unique `ADMIN
 
 ## 6. Project Directory Structure
 
-```
-rec-canteen-connect/
+```text
+rec-canteen-connect-secure/
 ├── backend/
 │   ├── app.py                      # Flask application factory & page routers
 │   ├── config.py                   # Environment & security allowlist configuration
@@ -133,8 +152,11 @@ rec-canteen-connect/
 │   ├── menu.html                   # Canteen menu, stock badges, add to cart
 │   ├── cart.html                   # Shopping cart page
 │   ├── checkout.html               # Checkout & payment method selection
+│   ├── receipt.html                # Official printable/downloadable QR receipt
 │   ├── orders.html                 # Student order history
 │   ├── order-details.html          # Live digital queue ticket & timeline
+│   ├── showcase.html               # Interactive campus food presentation carousel
+│   ├── demo.html                   # Guided evaluation & demo walkthrough hub
 │   ├── profile.html                # Student profile view & edit
 │   ├── admin-login.html            # Protected admin portal login
 │   ├── admin-dashboard.html        # Live KPI metrics & sales breakdown
@@ -174,7 +196,11 @@ rec-canteen-connect/
 │   └── migrations/
 │       └── 001_initial_schema.sql
 ├── tests/
-│   └── test_api.py                 # Automated End-to-End test suite (7/7 passing)
+│   ├── test_api.py                       # Automated End-to-End API test suite
+│   ├── test_auth_redirects_and_routes.py # Portal routing & RBAC redirect tests
+│   ├── test_canteen_workflow.py          # Canteen status & ordering workflow tests
+│   ├── test_session_isolation.py         # Dual student/admin cookie isolation tests
+│   └── test_showcase_cart_and_progress.py# Showcase cart & queue progress tests
 ├── requirements.txt                # Python backend dependencies
 ├── .env.example                    # Safe environment variable template
 ├── .gitignore                      # Git exclusion rules
@@ -205,36 +231,50 @@ The relational schema implements 16 interconnected tables designed according to 
 15. `order_status_history` (audit trail of order lifecycle steps)
 16. `audit_logs` (security and administrative action logs)
 
-### Database Setup Instructions:
+### Database Setup Instructions
 1. **Using PostgreSQL:**
    ```bash
    # Create database
    psql -U postgres -c "CREATE DATABASE rec_canteen_db;"
-   
+
    # Run schema and seed
    psql -U postgres -d rec_canteen_db -f database/schema.sql
    psql -U postgres -d rec_canteen_db -f database/seed.sql
    ```
 2. **Seamless Fallback:**
-   If PostgreSQL is not running locally, the application automatically initializes a local SQLite relational file at `database/rec_canteen.db` with identical schema and seeds, ensuring 100% operational uptime without requiring manual database installation.
+   If neither PostgreSQL nor MySQL is reachable locally, the application automatically initializes a local SQLite relational file at `database/rec_canteen.db` with identical schema and seeds, ensuring 100% operational uptime without requiring manual database installation.
 
 ---
 
-## 8. Windows Startup Instructions (1-Click)
+## 8. Deployment & Local Startup Instructions
 
-### Method A: One-Click Startup Script (Recommended)
+### Cloud Deployment (Railway)
+- **Live Website:** [https://rec-canteen-web-production.up.railway.app/](https://rec-canteen-web-production.up.railway.app/)
+- **Runtime Entry Point:** `python backend/app.py` (binds `0.0.0.0:$PORT`).
+- **Database Provisioning:** Initializes all 16 relational tables automatically on startup via SQLAlchemy using the configured `DATABASE_URL` service variable and serves both the REST APIs and static frontend files from `frontend/`.
+- **Environment Configuration:** Set required variables (`SECRET_KEY`, `DATABASE_URL`, `PORT`, `ADMIN_1_EMAIL`, `ADMIN_2_EMAIL`, `ADMIN_1_PASSWORD`, `ADMIN_2_PASSWORD`, `DEBUG`) directly inside Railway service variables. See `.env.example` for the complete template — never commit real secrets or `.env` files to GitHub.
+
+### Local Startup Instructions
+
+#### Method A: Windows One-Click Startup Script
 Double-click `START_WEBSITE.bat` in the project root:
 1. Checks Python 3 environment.
-2. Checks backend dependencies.
-3. Automatically launches the Flask server.
+2. Checks backend dependencies from `requirements.txt`.
+3. Automatically launches the Flask server (`backend/app.py`).
 4. Opens the default browser to `http://127.0.0.1:5000`.
 
-### Method B: Manual Command Line
+#### Method B: Manual Command Line (Cross-Platform)
 ```powershell
 # 1. Navigate to project root
-cd C:\Users\Bharath\.gemini\antigravity\scratch\rec-canteen-connect
+cd rec-canteen-connect-secure
 
-# 2. Run backend application
+# 2. Install Python dependencies
+pip install -r requirements.txt
+
+# 3. Copy environment template and configure local values (keep .env untracked)
+copy .env.example .env
+
+# 4. Run backend application
 python backend/app.py
 ```
 Open your browser to:
@@ -245,12 +285,12 @@ Open your browser to:
 
 ## 9. Verification & Test Results
 
-The automated end-to-end test suite (`tests/test_api.py`) exercises the entire workflow:
+The automated end-to-end test suite (`tests/`) exercises authentication, single-canteen cart enforcement, queue token generation, stock deduction, dual-session isolation, and QR verification:
 ```powershell
-python tests/test_api.py
+python -m unittest discover -s tests -v
 ```
-**Output:**
-```
+**Sample `tests/test_api.py` Output:**
+```text
 Ran 7 tests in 1.129s
 OK
 Verified 12 campus canteens are active.
